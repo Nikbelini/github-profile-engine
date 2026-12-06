@@ -2,7 +2,7 @@ name: Generate profile terminal
 
 on:
   schedule:
-    - cron: "7 */6 * * *"
+    - cron: "17 */6 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -35,15 +35,15 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Build TypeScript
+      - name: Build engine
         run: npm run build
 
-      - name: Generate SVG
+      - name: Generate animated terminal
+        run: npm run generate:terminal
         env:
           GITHUB_TOKEN: ${{ secrets.PROFILE_TOKEN }}
           GITHUB_USERNAME: Nikbelini
           OUTPUT_DIR: dist
-        run: npm run generate
 
       - name: Commit generated assets
         run: |
