@@ -5,8 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "generate": "node dist/index.js",
-    "generate:terminal": "node scripts/generate-animated-terminal.mjs"
+    "generate": "node dist/index.js"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

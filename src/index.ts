@@ -5,23 +5,51 @@ import { renderTerminal } from "./svg.js";
 
 async function main(): Promise<void> {
     const outputDir = resolve(process.env.OUTPUT_DIR ?? "dist");
+
     await mkdir(outputDir, { recursive: true });
+    process.stdout.write("Fetching GitHub profile statistics...\n");
 
     const stats = await fetchProfileStats();
+    process.stdout.write("Rendering animated terminal...\n");
+
     const svg = renderTerminal(stats);
 
-    await writeFile(resolve(outputDir, "terminal.svg"), svg, "utf8");
-    await writeFile(resolve(outputDir, "stats.json"), `${JSON.stringify(stats, null, 2)}\n`, "utf8");
+    await Promise.all([
+        writeFile(
+            resolve(outputDir, "terminal.svg"),
+            svg,
+            "utf8"
+        ),
+        writeFile(
+            resolve(outputDir, "stats.json"),
+            `${JSON.stringify(stats, null, 2)}\n`,
+            "utf8"
+        )
+    ]);
 
     process.stdout.write(
-        `Generated terminal.svg for ${stats.login}: ` +
-        `${stats.repositoryCount} repositories, ${stats.totalStars} stars, ` +
-        `${stats.contributions} contributions.\n`
-  );
+        [
+            "",
+            "Profile successfully generated.",
+            `User: ${stats.login}`,
+            `Repositories: ${stats.repositoryCount}`,
+            `Stars: ${stats.totalStars}`,
+            `Contributions: ${stats.contributions}`,
+            `Languages: ${stats.languages.length}`,
+            `Output: ${outputDir}`,
+            ""
+        ].join("\n")
+    );
 }
 
 main().catch((error: unknown) => {
-    const message = error instanceof Error ? error.message : String(error);
-    process.stderr.write(`Profile generation failed: ${message}\n`);
+    const message = error instanceof Error
+        ? error.stack ?? error.message
+        : String(error);
+
+    process.stderr.write(
+        `Profile generation failed:\n${message}\n`
+    );
+
     process.exitCode = 1;
 });

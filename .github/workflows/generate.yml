@@ -22,6 +22,7 @@ concurrency:
 
 jobs:
   generate:
+    name: Generate animated profile
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -31,6 +32,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - name: Install dependencies
         run: npm install
@@ -38,8 +40,8 @@ jobs:
       - name: Build engine
         run: npm run build
 
-      - name: Generate animated terminal
-        run: npm run generate:terminal
+      - name: Generate profile statistics and terminal
+        run: npm run generate
         env:
           GITHUB_TOKEN: ${{ secrets.PROFILE_TOKEN }}
           GITHUB_USERNAME: Nikbelini
