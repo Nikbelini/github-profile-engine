@@ -5,7 +5,7 @@
   "avatarUrl": "https://avatars.githubusercontent.com/u/197837022?u=1fcb4cf67ba3617f5bb538fc8e4911cc8b82948b&v=4",
   "profileUrl": "https://github.com/Nikbelini",
   "createdAt": "2025-02-04T23:19:06Z",
-  "repositoryCount": 9,
+  "repositoryCount": 10,
   "totalStars": 2,
   "totalForks": 0,
   "commits": 31,
@@ -119,6 +119,18 @@
       }
     },
     {
+      "name": "nikbelini.dev",
+      "description": null,
+      "url": "https://github.com/Nikbelini/nikbelini.dev",
+      "stargazerCount": 0,
+      "forkCount": 0,
+      "updatedAt": "2026-12-06T23:21:07Z",
+      "primaryLanguage": null,
+      "languages": {
+        "edges": []
+      }
+    },
+    {
       "name": "github-profile-engine",
       "description": null,
       "url": "https://github.com/Nikbelini/github-profile-engine",
@@ -185,43 +197,6 @@
             "node": {
               "name": "Dockerfile",
               "color": "#384d54"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "name": "Bash-Commands",
-      "description": "Руководство по работе с командами Bash (Bash-Documentation)",
-      "url": "https://github.com/Nikbelini/Bash-Commands",
-      "stargazerCount": 0,
-      "forkCount": 0,
-      "updatedAt": "2026-11-15T01:32:33Z",
-      "primaryLanguage": {
-        "name": "Shell",
-        "color": "#89e051"
-      },
-      "languages": {
-        "edges": [
-          {
-            "size": 65823,
-            "node": {
-              "name": "Shell",
-              "color": "#89e051"
-            }
-          },
-          {
-            "size": 3590,
-            "node": {
-              "name": "Batchfile",
-              "color": "#C1F12E"
-            }
-          },
-          {
-            "size": 591,
-            "node": {
-              "name": "PowerShell",
-              "color": "#012456"
             }
           }
         ]
