@@ -51,7 +51,7 @@ export interface ProfileStats {
     login: string;
     displayName: string;
     bio: string;
-    avartarUrl: string;
+    avatarUrl: string;
     profileUrl: string;
     createdAt: string;
     repositoryCount: number;

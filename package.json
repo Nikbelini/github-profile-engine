@@ -11,17 +11,5 @@
     "@types/node": "^22.20.7",
     "typescript": "^5.9.3"
   },
-  "description": "A small TypeScript project that fetches public GitHub profile data through the GraphQL API and renders a terminal-style SVG profile README",
-  "main": "index.js",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Nikbelini/github-profile-engine.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/Nikbelini/github-profile-engine/issues"
-  },
-  "homepage": "https://github.com/Nikbelini/github-profile-engine#readme"
+  "description": "A small TypeScript project that fetches public GitHub profile data through the GraphQL API and renders a terminal-style SVG profile README"
 }
