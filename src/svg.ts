@@ -256,7 +256,7 @@ function renderContributionCalendar(stats: ProfileStats): string {
             <rect
                 x="34"
                 y="746"
-                width="652"
+                width="670"
                 height="105"
                 rx="9"
                 fill="${COLORS.panel}"
