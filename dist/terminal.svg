@@ -865,7 +865,7 @@
             <rect
                 x="34"
                 y="746"
-                width="652"
+                width="670"
                 height="105"
                 rx="9"
                 fill="#171b22"
@@ -6729,7 +6729,7 @@
             font-family="JetBrains Mono, SFMono-Regular, Consolas, monospace"
             font-size="11"
             font-weight="400"
-        >Nikbelini@github:~$ uptime 1 years, 304 days | updated 2026-12-06 23:26 UTC</text>
+        >Nikbelini@github:~$ uptime 1 years, 304 days | updated 2026-12-06 23:32 UTC</text>
     
 
         <rect
