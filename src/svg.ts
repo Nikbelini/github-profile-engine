@@ -4,6 +4,9 @@ const WIDTH = 1000;
 const HEIGHT = 880;
 
 const FONT = "JetBrains Mono, SFMono-Regular, Consolas, monospace";
+const CHAR_WIDTH = 8.45;
+const TYPING_SPEED_MS = 48;
+const OUTPUT_PAUSE = 0.35;
 
 const COLORS = {
     background: "#1d2029",
@@ -11,12 +14,16 @@ const COLORS = {
     panel: "#171b22",
     border: "#303641",
     green: "#4ade80",
-    greenLight: "#86efac",
     white: "#e6edf3",
     text: "#c9d1d9",
     muted: "#8b949e",
     track: "#30363d"
 };
+
+interface CommandResult {
+    svg: string;
+    finishedAt: number;
+}
 
 function escapeXml(value: unknown): string {
     return String(value).replace(/[&<>"']/g, (char) => ({
@@ -52,11 +59,86 @@ function text(
     `;
 }
 
-function command(value: string, y: number, delay: number): string {
+/**
+ * Creates a terminal command with character-by-character typing.
+ *
+ * The command is revealed through an animated SVG clipping rectangle.
+ */
+function typedCommand(
+    value: string,
+    y: number,
+    startAt: number,
+    id: string
+): CommandResult {
+    const prompt = "Nikbelini@github:~$";
+    const promptX = 34;
+    const commandX = 188;
+
+    const duration = Math.max(
+        0.2,
+        value.length * TYPING_SPEED_MS / 1000
+    );
+
+    const width = Math.ceil(value.length * CHAR_WIDTH + 8);
+
+    const clipId = `typing-${id}`;
+
+    const svg = `
+        <defs>
+            <clipPath id="${clipId}" clipPathUnits="userSpaceOnUse">
+                <rect
+                    x="${commandX}"
+                    y="${y - 17}"
+                    width="0"
+                    height="23"
+                    style="
+                        --typing-width:${width}px;
+                        --typing-duration:${duration}s;
+                        --typing-delay:${startAt}s;
+                        --typing-steps:${value.length};
+                    "
+                    class="typing-mask"
+                />
+            </clipPath>
+        </defs>
+
+        <g>
+            <text
+                x="${promptX}"
+                y="${y}"
+                fill="${COLORS.green}"
+                font-family="${FONT}"
+                font-size="14"
+                font-weight="600"
+                class="reveal"
+                style="--delay:${startAt}s"
+            >${prompt}</text>
+
+            <text
+                x="${commandX}"
+                y="${y}"
+                fill="${COLORS.green}"
+                font-family="${FONT}"
+                font-size="14"
+                font-weight="600"
+                clip-path="url(#${clipId})"
+            >${escapeXml(value)}</text>
+        </g>
+    `;
+
+    return {
+        svg,
+        finishedAt: startAt + duration
+    };
+}
+
+function reveal(content: string, delay: number): string {
     return `
-        <g class="reveal" style="--delay:${delay}s">
-            ${text(34, y, "Nikbelini@github:~$", COLORS.green, 14, 600)}
-            ${text(188, y, value, COLORS.green, 14, 600)}
+        <g
+            class="reveal"
+            style="--delay:${delay.toFixed(3)}s"
+        >
+            ${content}
         </g>
     `;
 }
@@ -75,66 +157,67 @@ function uptime(createdAt: string): string {
     return `${years} years, ${remaining} days`;
 }
 
+/**
+ * NeoFetch-style GitHub profile output.
+ */
 function renderProfileCard(stats: ProfileStats): string {
     return `
-        <g class="reveal" style="--delay:0.9s">
+        <rect
+            x="34"
+            y="197"
+            width="932"
+            height="150"
+            rx="11"
+            fill="${COLORS.panel}"
+            stroke="${COLORS.border}"
+        />
 
-            <rect
-                x="34"
-                y="197"
-                width="932"
-                height="150"
-                rx="11"
-                fill="${COLORS.panel}"
-                stroke="${COLORS.border}"
-            />
+        <rect
+            x="52"
+            y="215"
+            width="112"
+            height="112"
+            rx="16"
+            fill="#202c25"
+            stroke="#36b86d"
+        />
 
-            <rect
-                x="52"
-                y="215"
-                width="112"
-                height="112"
-                rx="16"
-                fill="#202c25"
-                stroke="#36b86d"
-            />
+        <text
+            x="108"
+            y="282"
+            text-anchor="middle"
+            fill="${COLORS.green}"
+            font-family="${FONT}"
+            font-size="38"
+            font-weight="700"
+        >NB</text>
 
-            <text
-                x="108"
-                y="282"
-                text-anchor="middle"
-                fill="${COLORS.green}"
-                font-family="${FONT}"
-                font-size="38"
-                font-weight="700"
-            >NB</text>
+        ${text(190, 228, "GITHUB PROFILE", COLORS.green, 13, 700)}
 
-            ${text(190, 228, "GITHUB PROFILE", COLORS.green, 13, 700)}
+        ${text(190, 258, `Repositories:       ${number(stats.repositoryCount)}`, COLORS.text)}
+        ${text(190, 283, `Stars received:     ${number(stats.totalStars)}`, COLORS.text)}
+        ${text(190, 308, `Forks:              ${number(stats.totalForks)}`, COLORS.text)}
 
-            ${text(190, 258, `Repositories:       ${number(stats.repositoryCount)}`, COLORS.text)}
-            ${text(190, 283, `Stars received:     ${number(stats.totalStars)}`, COLORS.text)}
-            ${text(190, 308, `Forks:              ${number(stats.totalForks)}`, COLORS.text)}
+        ${text(560, 258, `Contributions:      ${number(stats.contributions)}`, COLORS.text)}
+        ${text(560, 283, `Commits:            ${number(stats.commits)}`, COLORS.text)}
+        ${text(560, 308, `Pull requests:      ${number(stats.pullRequests)}`, COLORS.text)}
 
-            ${text(560, 258, `Contributions:      ${number(stats.contributions)}`, COLORS.text)}
-            ${text(560, 283, `Commits:            ${number(stats.commits)}`, COLORS.text)}
-            ${text(560, 308, `Pull requests:      ${number(stats.pullRequests)}`, COLORS.text)}
-
-            <rect
-                x="34"
-                y="197"
-                width="932"
-                height="150"
-                rx="11"
-                fill="none"
-                stroke="#4ade80"
-                stroke-width="1"
-                opacity="0"
-                class="card-glow"
-            />
-        </g>
+        <rect
+            x="34"
+            y="197"
+            width="932"
+            height="150"
+            rx="11"
+            fill="none"
+            stroke="${COLORS.green}"
+            class="card-glow"
+        />
     `;
 }
 
+/**
+ * Programming languages with animated progress bars.
+ */
 function renderLanguages(stats: ProfileStats): string {
     const languages = stats.languages.slice(0, 6);
 
@@ -146,49 +229,56 @@ function renderLanguages(stats: ProfileStats): string {
     return languages.map((language, index) => {
         const y = 405 + index * 24;
         const ratio = language.size / maxSize;
-        const width = 260;
-        const delay = 1.4 + index * 0.13;
+        const color = language.color ?? COLORS.green;
 
         return `
-            <g class="reveal" style="--delay:${delay}s">
-
+            <g>
                 ${text(48, y, language.name, COLORS.text, 13)}
 
                 <rect
                     x="240"
                     y="${y - 10}"
-                    width="${width}"
+                    width="260"
                     height="8"
                     rx="4"
                     fill="${COLORS.track}"
                 />
 
                 <rect
-                    class="language-bar"
                     x="240"
                     y="${y - 10}"
-                    width="${width}"
+                    width="260"
                     height="8"
                     rx="4"
-                    fill="${escapeXml(language.color ?? COLORS.green)}"
-                    style="--ratio:${ratio};--bar-delay:${delay}s"
+                    fill="${escapeXml(color)}"
+                    class="language-bar"
+                    style="
+                        --ratio:${ratio};
+                        --bar-delay:${index * 0.12}s;
+                    "
                 />
 
-                ${text(520, y, `${Math.round(ratio * 100)}%`, COLORS.muted, 12)}
-
+                ${text(
+                    520,
+                    y,
+                    `${Math.round(ratio * 100)}%`,
+                    COLORS.muted,
+                    12
+                )}
             </g>
         `;
     }).join("");
 }
 
+/**
+ * Top repositories.
+ */
 function renderRepositories(stats: ProfileStats): string {
     return stats.topRepositories.slice(0, 5).map((repo, index) => {
         const y = 590 + index * 25;
-        const delay = 2.3 + index * 0.12;
 
         return `
-            <g class="reveal" style="--delay:${delay}s">
-
+            <g>
                 ${text(
                     48,
                     y,
@@ -204,42 +294,39 @@ function renderRepositories(stats: ProfileStats): string {
                     COLORS.muted,
                     12
                 )}
-
             </g>
         `;
     }).join("");
 }
 
+/**
+ * GitHub contribution calendar.
+ */
 function renderContributionCalendar(stats: ProfileStats): string {
     const days = stats.contributionDays.slice(-371);
 
-    const cell = 9;
-    const step = 12;
-    const startX = 60;
-    const startY = 760;
-
     const cells = days.map((day, index) => {
-        const col = Math.floor(index / 7);
+        const column = Math.floor(index / 7);
         const row = index % 7;
 
-        const x = startX + col * step;
-        const y = startY + row * step;
+        const x = 48 + column * 12;
+        const y = 760 + row * 12;
 
         const fill = day.contributionCount === 0
             ? "#161b22"
             : day.color || "#238636";
 
-        const delay = 3.2 + Math.min(index * 0.004, 1.5);
+        const delay = Math.min(index * 0.0015, 0.55);
 
         return `
             <rect
-                class="contribution-cell"
                 x="${x}"
                 y="${y}"
-                width="${cell}"
-                height="${cell}"
+                width="9"
+                height="9"
                 rx="2"
                 fill="${escapeXml(fill)}"
+                class="contribution-cell"
                 style="--cell-delay:${delay}s"
             >
                 <title>
@@ -251,53 +338,64 @@ function renderContributionCalendar(stats: ProfileStats): string {
     }).join("");
 
     return `
-        <g class="reveal" style="--delay:3.0s">
+        <rect
+            x="34"
+            y="746"
+            width="652"
+            height="105"
+            rx="9"
+            fill="${COLORS.panel}"
+            stroke="${COLORS.border}"
+        />
 
-            <rect
-                x="34"
-                y="746"
-                width="670"
-                height="105"
-                rx="9"
-                fill="${COLORS.panel}"
-                stroke="${COLORS.border}"
-            />
-
-            ${cells}
-
-        </g>
+        ${cells}
     `;
 }
 
 function renderStyles(): string {
     return `
         <style>
-            text {
-                text-rendering: geometricPrecision;
+            .terminal-window {
+                opacity: 0;
+                transform-origin: center;
+                animation: terminal-open .65s ease-out forwards;
             }
 
             .reveal {
                 opacity: 0;
                 transform: translateY(5px);
-                animation: reveal .55s ease-out forwards;
+                animation: reveal .35s ease-out forwards;
                 animation-delay: var(--delay, 0s);
+            }
+
+            .typing-mask {
+                width: 0;
+                animation:
+                    typewriter
+                    var(--typing-duration)
+                    steps(var(--typing-steps), end)
+                    var(--typing-delay)
+                    forwards;
             }
 
             .language-bar {
                 transform-box: fill-box;
                 transform-origin: left center;
                 transform: scaleX(0);
-                animation: fill-bar .9s cubic-bezier(.22, 1, .36, 1) forwards;
+                animation: fill-bar .85s cubic-bezier(.22, 1, .36, 1)
+                    forwards;
                 animation-delay: var(--bar-delay, 0s);
             }
 
             .contribution-cell {
                 opacity: 0;
-                animation: cell-appear .4s ease-out forwards;
+                animation: cell-appear .3s ease-out forwards;
                 animation-delay: var(--cell-delay, 0s);
             }
 
             .card-glow {
+                opacity: 0;
+                stroke-width: 1;
                 animation: card-glow 3s ease-in-out infinite;
                 animation-delay: 2s;
             }
@@ -306,8 +404,16 @@ function renderStyles(): string {
                 animation: blink 1s steps(2, start) infinite;
             }
 
-            .status-dot {
-                animation: pulse 2s ease-in-out infinite;
+            @keyframes terminal-open {
+                from {
+                    opacity: 0;
+                    transform: scale(.985);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: scale(1);
+                }
             }
 
             @keyframes reveal {
@@ -319,6 +425,16 @@ function renderStyles(): string {
                 to {
                     opacity: 1;
                     transform: translateY(0);
+                }
+            }
+
+            @keyframes typewriter {
+                from {
+                    width: 0;
+                }
+
+                to {
+                    width: var(--typing-width);
                 }
             }
 
@@ -342,48 +458,167 @@ function renderStyles(): string {
                 }
             }
 
-            @keyframes blink {
-                50% {
-                    opacity: 0;
-                }
-            }
-
-            @keyframes pulse {
-                50% {
-                    opacity: .4;
-                }
-            }
-
             @keyframes card-glow {
                 0%, 100% {
                     opacity: 0;
                 }
 
                 50% {
-                    opacity: .15;
+                    opacity: .14;
+                }
+            }
+
+            @keyframes blink {
+                50% {
+                    opacity: 0;
                 }
             }
 
             @media (prefers-reduced-motion: reduce) {
+                .terminal-window,
                 .reveal,
+                .typing-mask,
                 .language-bar,
                 .contribution-cell,
                 .card-glow,
-                .cursor,
-                .status-dot {
+                .cursor {
                     animation: none !important;
                     opacity: 1 !important;
                     transform: none !important;
+                }
+
+                .typing-mask {
+                    width: var(--typing-width) !important;
                 }
             }
         </style>
     `;
 }
 
+/**
+ * Main animated terminal renderer.
+ */
 export function renderTerminal(stats: ProfileStats): string {
-    const generatedAt = new Date().toISOString()
-        .replace("T", " ")
-        .slice(0, 16);
+    let timeline = 0.8;
+
+    // 1. whoami
+    const whoami = typedCommand(
+        "whoami",
+        78,
+        timeline,
+        "whoami"
+    );
+
+    timeline = whoami.finishedAt + OUTPUT_PAUSE;
+
+    const whoamiOutput = reveal(
+        [
+            text(34, 111, stats.displayName, COLORS.white, 24, 700),
+            text(
+                34,
+                137,
+                "Software Engineer / AI-ML Researcher / ITMO University",
+                "#aab2c0",
+                13
+            )
+        ].join(""),
+        timeline
+    );
+
+    timeline += 1.1;
+
+    // 2. neofetch
+    const neofetch = typedCommand(
+        "neofetch",
+        178,
+        timeline,
+        "neofetch"
+    );
+
+    timeline = neofetch.finishedAt + OUTPUT_PAUSE;
+
+    const profileCard = reveal(
+        renderProfileCard(stats),
+        timeline
+    );
+
+    timeline += 1.25;
+
+    // 3. languages
+    const languagesCommand = typedCommand(
+        "languages --top 6",
+        382,
+        timeline,
+        "languages"
+    );
+
+    timeline = languagesCommand.finishedAt + OUTPUT_PAUSE;
+
+    const languages = reveal(
+        renderLanguages(stats),
+        timeline
+    );
+
+    timeline += 1.5;
+
+    // 4. top repositories
+    const repositoriesCommand = typedCommand(
+        "top-repos",
+        565,
+        timeline,
+        "repositories"
+    );
+
+    timeline = repositoriesCommand.finishedAt + OUTPUT_PAUSE;
+
+    const repositories = reveal(
+        renderRepositories(stats),
+        timeline
+    );
+
+    timeline += 1.35;
+
+    // 5. contribution activity
+    const activityCommand = typedCommand(
+        "activity --last-year",
+        735,
+        timeline,
+        "activity"
+    );
+
+    timeline = activityCommand.finishedAt + OUTPUT_PAUSE;
+
+    const activity = reveal(
+        renderContributionCalendar(stats),
+        timeline
+    );
+
+    timeline += 1.2;
+
+    // 6. uptime footer
+    const footer = reveal(
+        [
+            text(
+                34,
+                870,
+                `Nikbelini@github:~$ uptime ${uptime(stats.createdAt)} | updated ${
+                    new Date().toISOString().slice(0, 16).replace("T", " ")
+                } UTC`,
+                COLORS.muted,
+                11
+            ),
+            `<rect
+                x="600"
+                y="858"
+                width="8"
+                height="14"
+                rx="1"
+                fill="${COLORS.green}"
+                class="cursor"
+            />`
+        ].join(""),
+        timeline
+    );
 
     return `<?xml version="1.0" encoding="UTF-8"?>
 
@@ -395,114 +630,76 @@ export function renderTerminal(stats: ProfileStats): string {
     role="img"
     aria-labelledby="terminal-title terminal-description"
 >
-
     <title id="terminal-title">
-        ${escapeXml(stats.displayName)} — GitHub Terminal
+        ${escapeXml(stats.displayName)} — Animated GitHub Terminal
     </title>
 
     <desc id="terminal-description">
-        Animated GitHub profile dashboard with repositories,
-        programming languages, statistics and contribution activity.
+        A simulated terminal session that types GitHub commands
+        and progressively displays profile statistics,
+        programming languages, repositories and contributions.
     </desc>
-
-    <defs>
-        <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#1d2029"/>
-            <stop offset="100%" stop-color="#171a23"/>
-        </linearGradient>
-    </defs>
 
     ${renderStyles()}
 
-    <!-- Terminal window -->
+    <g class="terminal-window">
 
-    <rect
-        width="${WIDTH}"
-        height="${HEIGHT}"
-        rx="15"
-        fill="url(#background)"
-        stroke="${COLORS.border}"
-    />
-
-    <!-- macOS titlebar -->
-
-    <rect
-        x="1"
-        y="1"
-        width="998"
-        height="42"
-        rx="15"
-        fill="${COLORS.titlebar}"
-    />
-
-    <circle cx="24" cy="22" r="6" fill="#ff5f57"/>
-    <circle cx="45" cy="22" r="6" fill="#febc2e"/>
-    <circle cx="66" cy="22" r="6" fill="#28c840"/>
-
-    ${text(90, 27, "Nikbelini@github — zsh", "#aab2c0", 12)}
-
-    <!-- WHOAMI -->
-
-    ${command("whoami", 78, 0.2)}
-
-    <g class="reveal" style="--delay:0.45s">
-        ${text(34, 111, stats.displayName, COLORS.white, 24, 700)}
-        ${text(
-            34,
-            137,
-            "Software Engineer / AI-ML Researcher / ITMO University",
-            "#aab2c0",
-            13
-        )}
-    </g>
-
-    <!-- NEOFETCH -->
-
-    ${command("neofetch", 178, 0.75)}
-
-    ${renderProfileCard(stats)}
-
-    <!-- LANGUAGES -->
-
-    ${command("languages --top 6", 382, 1.3)}
-
-    ${renderLanguages(stats)}
-
-    <!-- TOP REPOSITORIES -->
-
-    ${command("top-repos", 565, 2.2)}
-
-    ${renderRepositories(stats)}
-
-    <!-- ACTIVITY -->
-
-    ${command("activity --last-year", 735, 2.9)}
-
-    ${renderContributionCalendar(stats)}
-
-    <!-- FOOTER -->
-
-    <g class="reveal" style="--delay:4.7s">
-
-        ${text(
-            34,
-            870,
-            `Nikbelini@github:~$ uptime ${uptime(stats.createdAt)} | updated ${generatedAt} UTC`,
-            COLORS.muted,
-            11
-        )}
+        <!-- Terminal background -->
 
         <rect
-            class="cursor"
-            x="34"
-            y="884"
-            width="9"
-            height="14"
-            rx="1"
-            fill="${COLORS.green}"
+            width="${WIDTH}"
+            height="${HEIGHT}"
+            rx="15"
+            fill="${COLORS.background}"
+            stroke="${COLORS.border}"
         />
 
-    </g>
+        <!-- macOS titlebar -->
 
+        <rect
+            x="1"
+            y="1"
+            width="998"
+            height="42"
+            rx="15"
+            fill="${COLORS.titlebar}"
+        />
+
+        <circle cx="24" cy="22" r="6" fill="#ff5f57"/>
+        <circle cx="45" cy="22" r="6" fill="#febc2e"/>
+        <circle cx="66" cy="22" r="6" fill="#28c840"/>
+
+        ${text(90, 27, "Nikbelini@github — zsh", "#aab2c0", 12)}
+
+        <!-- Command 1: whoami -->
+
+        ${whoami.svg}
+        ${whoamiOutput}
+
+        <!-- Command 2: neofetch -->
+
+        ${neofetch.svg}
+        ${profileCard}
+
+        <!-- Command 3: languages -->
+
+        ${languagesCommand.svg}
+        ${languages}
+
+        <!-- Command 4: top-repos -->
+
+        ${repositoriesCommand.svg}
+        ${repositories}
+
+        <!-- Command 5: activity -->
+
+        ${activityCommand.svg}
+        ${activity}
+
+        <!-- Footer -->
+
+        ${footer}
+
+    </g>
 </svg>`;
 }
