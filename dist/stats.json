@@ -32,7 +32,7 @@
     {
       "name": "TypeScript",
       "color": "#3178c6",
-      "size": 36711
+      "size": 40928
     },
     {
       "name": "Java",
@@ -144,7 +144,7 @@
       "languages": {
         "edges": [
           {
-            "size": 20135,
+            "size": 24352,
             "node": {
               "name": "TypeScript",
               "color": "#3178c6"
