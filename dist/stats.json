@@ -8,11 +8,11 @@
   "repositoryCount": 10,
   "totalStars": 2,
   "totalForks": 0,
-  "commits": 31,
+  "commits": 45,
   "issues": 0,
   "pullRequests": 5,
   "reviews": 0,
-  "contributions": 43,
+  "contributions": 59,
   "languages": [
     {
       "name": "Jupyter Notebook",
@@ -30,14 +30,14 @@
       "size": 65823
     },
     {
+      "name": "TypeScript",
+      "color": "#3178c6",
+      "size": 40928
+    },
+    {
       "name": "Java",
       "color": "#b07219",
       "size": 33325
-    },
-    {
-      "name": "TypeScript",
-      "color": "#3178c6",
-      "size": 29120
     },
     {
       "name": "CSS",
@@ -144,10 +144,17 @@
       "languages": {
         "edges": [
           {
-            "size": 12544,
+            "size": 24352,
             "node": {
               "name": "TypeScript",
               "color": "#3178c6"
+            }
+          },
+          {
+            "size": 4304,
+            "node": {
+              "name": "JavaScript",
+              "color": "#f1e05a"
             }
           }
         ]
@@ -204,11 +211,6 @@
     }
   ],
   "contributionDays": [
-    {
-      "date": "2025-12-07",
-      "contributionCount": 0,
-      "color": "#ebedf0"
-    },
     {
       "date": "2025-12-08",
       "contributionCount": 0,
@@ -787,12 +789,12 @@
     {
       "date": "2026-04-02",
       "contributionCount": 2,
-      "color": "#9be9a8"
+      "color": "#40c463"
     },
     {
       "date": "2026-04-03",
       "contributionCount": 2,
-      "color": "#9be9a8"
+      "color": "#40c463"
     },
     {
       "date": "2026-04-04",
@@ -1457,7 +1459,7 @@
     {
       "date": "2026-08-14",
       "contributionCount": 2,
-      "color": "#9be9a8"
+      "color": "#40c463"
     },
     {
       "date": "2026-08-15",
@@ -1577,7 +1579,7 @@
     {
       "date": "2026-09-07",
       "contributionCount": 2,
-      "color": "#9be9a8"
+      "color": "#40c463"
     },
     {
       "date": "2026-09-08",
@@ -1672,7 +1674,7 @@
     {
       "date": "2026-09-26",
       "contributionCount": 4,
-      "color": "#40c463"
+      "color": "#216e39"
     },
     {
       "date": "2026-09-27",
@@ -1917,7 +1919,7 @@
     {
       "date": "2026-11-14",
       "contributionCount": 2,
-      "color": "#9be9a8"
+      "color": "#40c463"
     },
     {
       "date": "2026-11-15",
@@ -1927,12 +1929,12 @@
     {
       "date": "2026-11-16",
       "contributionCount": 3,
-      "color": "#40c463"
+      "color": "#30a14e"
     },
     {
       "date": "2026-11-17",
       "contributionCount": 3,
-      "color": "#40c463"
+      "color": "#30a14e"
     },
     {
       "date": "2026-11-18",
@@ -1942,12 +1944,12 @@
     {
       "date": "2026-11-19",
       "contributionCount": 2,
-      "color": "#9be9a8"
+      "color": "#40c463"
     },
     {
       "date": "2026-11-20",
       "contributionCount": 4,
-      "color": "#40c463"
+      "color": "#216e39"
     },
     {
       "date": "2026-11-21",
@@ -2027,7 +2029,17 @@
     {
       "date": "2026-12-06",
       "contributionCount": 5,
-      "color": "#40c463"
+      "color": "#216e39"
+    },
+    {
+      "date": "2026-12-07",
+      "contributionCount": 16,
+      "color": "#216e39"
+    },
+    {
+      "date": "2026-12-08",
+      "contributionCount": 0,
+      "color": "#ebedf0"
     }
   ]
 }
